@@ -21,11 +21,13 @@
  *
  * Bindings: DB (D1), INSIGHT (the app, for the login check)
  * Vars:     TIME_ZONE_OFFSET_HOURS, RETENTION_DAYS, PUBLIC_URL, SSO_HOST, SSO_PREFIX
- * Secrets:  VIEW_TOKEN
+ * Secrets:  VIEW_TOKEN, EXCLUDE_IPS (optional; addresses whose beacons are
+ *           dropped, see exclude.js)
  */
 import { WorkerEntrypoint } from "cloudflare:workers";
 import TRACKER from "./tracker.client.js";
 import VIEWER from "./viewer.client.js";
+import { isExcludedIp } from "./exclude.js";
 import { FONT_PATH, esc, fontResponse, loginPage, messagePage, shellPage, sitePath } from "../../shared/shell.js";
 
 const MAX_BODY_BYTES = 16 * 1024;
@@ -377,9 +379,12 @@ async function collect(request, env, ctx) {
   if (text.length > MAX_BODY_BYTES) return new Response(null, { status: 413 });
   const beacon = parseBeacon(text);
   if (!beacon) return new Response(null, { status: 400 });
+  const accepted = new Response(null, { status: 204, headers: { "access-control-allow-origin": from.origin } });
+  // The site's own people: answer as usual, record nothing.
+  if (isExcludedIp(request.headers.get("cf-connecting-ip"), env.EXCLUDE_IPS)) return accepted;
   ctx.waitUntil(store(env, from.host, dayOf(new Date(), env), beacon));
   if (Math.random() < CLEANUP_CHANCE) ctx.waitUntil(deleteOldData(env, new Date()));
-  return new Response(null, { status: 204, headers: { "access-control-allow-origin": from.origin } });
+  return accepted;
 }
 
 async function store(env, host, day, beacon) {

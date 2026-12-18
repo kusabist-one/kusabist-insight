@@ -249,6 +249,7 @@ sequenceDiagram
 | 本体 | `MAIN_SECRET` | 訪問者の識別、セッション、API キーの土台。変えると、すべて無効になる | パスワード管理ツール、`InsightFlare/.prod.vars` |
 | 本体 | `BOOTSTRAP_ADMIN_PASSWORD` | 最初の管理者のパスワード | 同上 |
 | ヒートマップ | `VIEW_TOKEN` | 予備のログイン、設定コマンド、表示用リンクの署名 | `heatmap/.prod.vars` |
+| ヒートマップ | `EXCLUDE_IPS` | 記録から外す IP アドレス（自分のアクセス）。なくても動く | `heatmap/.prod.vars` |
 | 週次レポート | `VIEW_TOKEN` | 予備のログイン、設定コマンド | `weekly-report/.prod.vars` |
 | 週次レポート | `INSIGHT_API_KEY`、`INSIGHT_API_KEY_<名前>` | 本体の API を読む（チームごとに1本） | 控えなし。なくしたら、本体で発行し直す |
 | 週次レポート | `WEBHOOK_URL`、`WEBHOOK_URL_<名前>` | レポートの送り先 | 控えなし。送り先で発行し直す |
